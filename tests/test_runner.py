@@ -1,6 +1,7 @@
 import pytest
-from notary_migration.storage import Store
+
 from notary_migration.runner import run_page
+from notary_migration.storage import Store
 
 
 class FakeAdapter:
