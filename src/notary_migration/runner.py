@@ -26,7 +26,7 @@ def run_page(
         if stop_requested is not None and stop_requested():
             raise StopRequested("Operator stop requested before next document")
         store.register(document_id)
-        if document_id not in store.pending():
+        if store.is_done(document_id):
             counts["skipped"] += 1
             continue
         try:
