@@ -75,3 +75,43 @@ def test_missing_selector_fails(tmp_path):
     del data["selectors"]["mobile"]
     with pytest.raises(TypeError):
         load(tmp_path, data)
+
+
+
+def test_combined_grid_configuration_and_adapter_factory(tmp_path):
+    from notary_migration.grid_adapter import GridSelectors
+    from notary_migration.live_adapter import GuardedCombinedGridAdapter, build_guarded_adapter
+
+    data = example_config()
+    data["adapter_mode"] = "combined_grid"
+    data["selectors"] = {
+        "document_rows": ".doc",
+        "document_id": ".docid",
+        "open_document": ".open",
+        "person_rows": ".person",
+        "person_identity": ".identity",
+        "person_role": ".role",
+        "selected_identity": "#selected",
+        "mobile_field": "#mobile",
+        "mobile_owner_attribute": "data-owner",
+        "back_to_list": "#back",
+    }
+    cfg = load(tmp_path, data)
+    assert isinstance(cfg.selectors, GridSelectors)
+    assert cfg.adapter_mode == "combined_grid"
+    adapter = build_guarded_adapter(None, cfg)
+    assert isinstance(adapter, GuardedCombinedGridAdapter)
+
+
+def test_wrong_grid_config_rejected(tmp_path):
+    data = example_config()
+    data["adapter_mode"] = "combined_grid"
+    with pytest.raises(TypeError):
+        load(tmp_path, data)
+
+
+def test_unknown_adapter_mode_rejected(tmp_path):
+    data = example_config()
+    data["adapter_mode"] = "magic"
+    with pytest.raises(ValueError, match="adapter_mode"):
+        load(tmp_path, data)
