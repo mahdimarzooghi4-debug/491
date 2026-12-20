@@ -40,7 +40,7 @@ def run_pages(
             totals[key] += counts[key]
         if not adapter.has_next_page():
             return totals
+        if totals["pages"] >= max_pages:
+            raise ValueError("Page limit reached; continuation requires an explicit new run")
         adapter.go_to_next_page()
-    if adapter.has_next_page():
-        raise ValueError("Page limit reached; continuation requires an explicit new run")
     return totals
