@@ -1,7 +1,8 @@
+from openpyxl import load_workbook
+
+from notary_migration.export import export_excel
 from notary_migration.phones import normalize_mobile
 from notary_migration.storage import Store
-from notary_migration.export import export_excel
-from openpyxl import load_workbook
 
 
 def test_phones():
