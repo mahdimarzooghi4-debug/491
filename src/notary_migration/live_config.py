@@ -18,6 +18,7 @@ class LiveConfig:
     page_marker: str
     next_page: str
     challenge: str
+    loading_indicator: str
     max_pages: int
     delay_seconds: float
 
@@ -28,7 +29,7 @@ class LiveConfig:
             raise TypeError("Config must be a JSON object")
         required = {
             "allowed_origin", "selectors", "page_marker", "next_page",
-            "challenge", "max_pages", "delay_seconds",
+            "challenge", "loading_indicator", "max_pages", "delay_seconds",
         }
         if set(data) != required:
             raise ValueError("Config keys are missing or unexpected")
@@ -51,7 +52,7 @@ class LiveConfig:
             or parsed.hostname in {"localhost", "127.0.0.1"}
         ):
             raise ValueError("allowed_origin must be a plain external HTTPS origin")
-        for key in ("page_marker", "next_page", "challenge"):
+        for key in ("page_marker", "next_page", "challenge", "loading_indicator"):
             if not isinstance(data[key], str) or not data[key].strip():
                 raise ValueError(f"{key} must be a non-empty selector")
         limit = data["max_pages"]
@@ -66,6 +67,7 @@ class LiveConfig:
             page_marker=data["page_marker"],
             next_page=data["next_page"],
             challenge=data["challenge"],
+            loading_indicator=data["loading_indicator"],
             max_pages=limit,
             delay_seconds=float(delay),
         )
