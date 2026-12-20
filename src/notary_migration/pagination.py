@@ -1,11 +1,8 @@
-"""Safe, bounded traversal of document-list pages.
-
-This module does not assume how the government site paginates. An authorized
-site adapter must implement explicit page fingerprint and next-page actions.
-"""
+"""Safe, bounded traversal of document-list pages."""
+from collections.abc import Callable
 from typing import Protocol
 
-from .runner import run_page
+from .runner import StopRequested, run_page
 from .storage import Store
 
 
@@ -24,17 +21,26 @@ def run_pages(
     max_pages: int,
     delay_seconds: float = 1.0,
     stop_on_error: bool = True,
+    stop_requested: Callable[[], bool] | None = None,
 ) -> dict[str, int]:
     if max_pages <= 0:
         raise ValueError("max_pages must be positive")
     totals = {"pages": 0, "done": 0, "failed": 0, "skipped": 0}
     seen: set[str] = set()
     for _ in range(max_pages):
+        if stop_requested is not None and stop_requested():
+            raise StopRequested("Operator stop requested before next page")
         fingerprint = adapter.page_fingerprint().strip()
         if not fingerprint or fingerprint in seen:
             raise ValueError("Empty or repeated page fingerprint; stopping pagination")
         seen.add(fingerprint)
-        counts = run_page(adapter, store, delay_seconds=delay_seconds, stop_on_error=stop_on_error)
+        counts = run_page(
+            adapter,
+            store,
+            delay_seconds=delay_seconds,
+            stop_on_error=stop_on_error,
+            stop_requested=stop_requested,
+        )
         totals["pages"] += 1
         for key in ("done", "failed", "skipped"):
             totals[key] += counts[key]
