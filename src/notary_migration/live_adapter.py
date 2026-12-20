@@ -17,6 +17,9 @@ class GuardedEdgeAdapter(SamePageAdapter):
         if self.page.locator(self.config.challenge).count() > 0:
             raise RuntimeError("Access challenge detected; manual intervention required")
 
+    def _checkpoint(self) -> None:
+        self._guard()
+
     def list_document_ids(self) -> list[str]:
         self._guard()
         return super().list_document_ids()
