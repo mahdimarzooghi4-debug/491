@@ -3,7 +3,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from .live_adapter import GuardedEdgeAdapter
+from .live_adapter import build_guarded_adapter
 from .live_config import LiveConfig
 from .pagination import run_pages
 from .storage import Store
@@ -29,7 +29,7 @@ def run_edge(
             print("Open its historical document list, then return to this terminal.")
             input("Press Enter only after the list is visible (Ctrl+C to cancel): ")
             config.assert_page_allowed(page.url)
-            adapter = GuardedEdgeAdapter(page, config)
+            adapter = build_guarded_adapter(page, config)
             adapter.page_fingerprint()
             store = Store(database_path)
             try:
