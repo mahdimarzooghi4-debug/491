@@ -1,6 +1,4 @@
 """Synthetic load test: storage/export only, never contacts a real site."""
-import sqlite3
-
 from openpyxl import load_workbook
 
 from notary_migration.export import export_excel
