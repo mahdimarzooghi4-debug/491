@@ -18,6 +18,7 @@ class GridSelectors:
     person_role: str
     selected_identity: str
     mobile_field: str
+    mobile_owner_attribute: str
     back_to_list: str
 
     def validate(self) -> None:
@@ -99,6 +100,8 @@ class CombinedGridAdapter:
                 mobile = self.page.locator(self.s.mobile_field)
                 if mobile.count() != 1 or not mobile.is_visible():
                     raise ValueError("Mobile field missing or hidden")
+                if mobile.get_attribute(self.s.mobile_owner_attribute) != key:
+                    raise ValueError("Mobile value cannot be attributed to selected person")
                 # The input may legitimately contain an empty string.
                 value = mobile.input_value().strip() or None
                 self._checkpoint()
