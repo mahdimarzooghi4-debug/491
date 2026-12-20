@@ -1,16 +1,18 @@
-"""Live-capable generic adapter: real site mapping remains unverified."""
+"""Guarded pagination and identity-sensitive adapters; real DOM remains unverified."""
 from hashlib import sha256
 
 from playwright.sync_api import Page
 
-from .adapter import SamePageAdapter
+from .adapter import SamePageAdapter, Selectors
+from .grid_adapter import CombinedGridAdapter, GridSelectors
 from .live_config import LiveConfig
 
 
-class GuardedEdgeAdapter(SamePageAdapter):
-    def __init__(self, page: Page, config: LiveConfig):
-        super().__init__(page, config.selectors)
-        self.config = config
+class GuardedPageControls:
+    """Shared origin, challenge, loading and paging checks for both UI layouts."""
+
+    config: LiveConfig
+    page: Page
 
     def _guard(self) -> None:
         self.config.assert_page_allowed(self.page.url)
@@ -23,14 +25,6 @@ class GuardedEdgeAdapter(SamePageAdapter):
 
     def _checkpoint(self) -> None:
         self._guard()
-
-    def list_document_ids(self) -> list[str]:
-        self._guard()
-        return super().list_document_ids()
-
-    def extract_document(self, document_id: str) -> list[tuple[str, str, str | None]]:
-        self._guard()
-        return super().extract_document(document_id)
 
     def page_fingerprint(self) -> str:
         self._guard()
@@ -61,3 +55,27 @@ class GuardedEdgeAdapter(SamePageAdapter):
         after = self.page_fingerprint()
         if before == after:
             raise RuntimeError("Next-page click did not change page fingerprint")
+
+
+class GuardedEdgeAdapter(GuardedPageControls, SamePageAdapter):
+    def __init__(self, page: Page, config: LiveConfig):
+        if not isinstance(config.selectors, Selectors):
+            raise TypeError("Separate-role adapter requires separate-role selectors")
+        super().__init__(page, config.selectors)
+        self.config = config
+
+
+class GuardedCombinedGridAdapter(GuardedPageControls, CombinedGridAdapter):
+    def __init__(self, page: Page, config: LiveConfig):
+        if not isinstance(config.selectors, GridSelectors):
+            raise TypeError("Combined-grid adapter requires combined-grid selectors")
+        super().__init__(page, config.selectors)
+        self.config = config
+
+
+def build_guarded_adapter(page: Page, config: LiveConfig):
+    if config.adapter_mode == "combined_grid":
+        return GuardedCombinedGridAdapter(page, config)
+    if config.adapter_mode == "separate_roles":
+        return GuardedEdgeAdapter(page, config)
+    raise ValueError("Unsupported adapter mode")
