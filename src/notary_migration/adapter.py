@@ -43,6 +43,9 @@ class SamePageAdapter:
         selectors.validate()
         self.page, self.s = page, selectors
 
+    def _checkpoint(self) -> None:
+        """Overridden by guarded adapters to check origin/challenge between actions."""
+
     def _row_id(self, row) -> str:
         value = row.locator(self.s.document_id)
         if value.count() != 1:
@@ -53,6 +56,7 @@ class SamePageAdapter:
         return document_id
 
     def list_document_ids(self) -> list[str]:
+        self._checkpoint()
         rows = self.page.locator(self.s.document_rows)
         ids = [self._row_id(rows.nth(i)) for i in range(rows.count())]
         if not ids or len(set(ids)) != len(ids):
@@ -67,7 +71,9 @@ class SamePageAdapter:
         button = row.locator(self.s.open_document)
         if button.count() != 1:
             raise ValueError("Document open control is ambiguous")
+        self._checkpoint()
         button.click()
+        self._checkpoint()
         parties: list[tuple[str, str, str | None]] = []
         try:
             groups = self.page.locator(self.s.party_groups)
@@ -77,7 +83,9 @@ class SamePageAdapter:
             if set(roles) != {"معامل", "متعامل"}:
                 raise ValueError("Missing or duplicated party role")
             for index, role in enumerate(roles):
+                self._checkpoint()
                 self.page.locator(self.s.party_groups).nth(index).click()
+                self._checkpoint()
                 people = self.page.locator(self.s.person_rows)
                 keys = [people.nth(j).get_attribute(self.s.person_key_attribute) for j in range(people.count())]
                 if not keys or any(not key for key in keys) or len(set(keys)) != len(keys):
@@ -90,14 +98,19 @@ class SamePageAdapter:
                     ]
                     if len(matches) != 1:
                         raise ValueError("Person identity changed while navigating")
+                    self._checkpoint()
                     current.nth(matches[0]).click()
+                    self._checkpoint()
                     mobile = self.page.locator(self.s.mobile)
                     if mobile.count() != 1 or not mobile.is_visible():
                         raise ValueError("Missing or hidden mobile field")
                     parties.append((role, key, mobile.inner_text().strip() or None))
+                    self._checkpoint()
             return parties
         finally:
             back = self.page.locator(self.s.back_to_list)
             if back.count() != 1:
                 raise ValueError("Back-to-list control is missing or ambiguous")
+            self._checkpoint()
             back.click()
+            self._checkpoint()
