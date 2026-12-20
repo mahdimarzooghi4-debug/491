@@ -35,8 +35,8 @@ def run_page(
                 raise ValueError("No parties found; document requires manual review")
             store.save_document(document_id, parties)
             counts["done"] += 1
-        except Exception as exc:
-            # Browser exceptions can contain PII or site URLs; never persist messages.
+        except Exception as exc:  # noqa: BLE001
+            # Catch site-driver failures to avoid storing their potentially sensitive messages.
             store.fail(document_id, type(exc).__name__)
             counts["failed"] += 1
             if stop_on_error:
