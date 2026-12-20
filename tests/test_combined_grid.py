@@ -32,6 +32,7 @@ def selectors():
         person_role=".role",
         selected_identity="#selected-identity",
         mobile_field="#mobile",
+        mobile_owner_attribute="data-owner",
         back_to_list="#back",
     )
 
