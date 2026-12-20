@@ -32,7 +32,10 @@ def selectors():
         group_role_attribute="data-role",
         person_rows=".person-row",
         person_key_attribute="data-key",
+        selected_person=".person-row.selected",
+        selected_person_key_attribute="data-key",
         mobile=".mobile",
+        mobile_owner_attribute="data-person-key",
         back_to_list="#back-to-list",
     )
 
