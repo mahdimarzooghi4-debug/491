@@ -95,3 +95,37 @@ def test_duplicate_document_id_fails_closed(browser_page, selectors):
     )
     with pytest.raises(ValueError, match="duplicate document IDs"):
         SamePageAdapter(browser_page, selectors).list_document_ids()
+
+
+def test_mobile_owner_mismatch_fails_closed(browser_page, selectors):
+    browser_page.evaluate(
+        """() => {
+          const field = document.getElementById('mobile-box');
+          new MutationObserver(() => {
+            const mobile = field.querySelector('.mobile');
+            if (mobile && mobile.getAttribute('data-person-key') !== 'wrong-person') {
+              mobile.setAttribute('data-person-key', 'wrong-person');
+            }
+          }).observe(field, {childList: true, subtree: true});
+        }"""
+    )
+    adapter = SamePageAdapter(browser_page, selectors)
+    with pytest.raises(ValueError, match="not bound to selected person"):
+        adapter.extract_document("DOC-01")
+    assert browser_page.locator("#list").is_visible()
+
+
+def test_stale_selection_marker_fails_closed(browser_page, selectors):
+    browser_page.evaluate(
+        """() => {
+          const people = document.getElementById('person-list');
+          new MutationObserver(() => {
+            people.querySelectorAll('.person-row.selected')
+              .forEach(row => row.classList.remove('selected'));
+          }).observe(people, {subtree: true, attributes: true, attributeFilter: ['class']});
+        }"""
+    )
+    adapter = SamePageAdapter(browser_page, selectors)
+    with pytest.raises(ValueError, match="Selected person identity is not verified"):
+        adapter.extract_document("DOC-01")
+    assert browser_page.locator("#list").is_visible()
