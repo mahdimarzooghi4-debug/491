@@ -26,6 +26,7 @@ document.querySelectorAll('.person').forEach(row => row.addEventListener('click'
   const identity = row.querySelector('.identity').textContent;
   document.getElementById('selected-identity').value = identity;
   document.getElementById('mobile').value = numbers[identity];
+  document.getElementById('mobile').setAttribute('data-owner', identity);
 }));
 document.getElementById('back').addEventListener('click', () => {
   document.getElementById('detail').hidden = true;
