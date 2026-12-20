@@ -1,0 +1,16 @@
+[project]
+name = "notary-migration-491"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["playwright>=1.50,<2", "openpyxl>=3.1,<4"]
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+[project.scripts]
+notary-migrate = "notary_migration.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+[tool.pytest.ini_options]
+pythonpath = ["src"]
