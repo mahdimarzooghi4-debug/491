@@ -1,0 +1,20 @@
+{
+  "_comment": "EXAMPLE ONLY. Remove this key and replace all selectors after authorized DOM inspection. Do not use for real extraction.",
+  "allowed_origin": "https://example.test",
+  "selectors": {
+    "document_rows": ".document-row",
+    "document_id": ".document-id",
+    "open_document": ".open-document",
+    "party_groups": ".party-group",
+    "group_role_attribute": "data-role",
+    "person_rows": ".person-row",
+    "person_key_attribute": "data-key",
+    "mobile": ".mobile",
+    "back_to_list": "#back-to-list"
+  },
+  "page_marker": ".page-number",
+  "next_page": ".next-page",
+  "challenge": ".captcha",
+  "max_pages": 2,
+  "delay_seconds": 2.0
+}
