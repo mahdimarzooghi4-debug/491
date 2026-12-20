@@ -14,8 +14,12 @@ class GuardedEdgeAdapter(SamePageAdapter):
 
     def _guard(self) -> None:
         self.config.assert_page_allowed(self.page.url)
-        if self.page.locator(self.config.challenge).count() > 0:
+        challenge = self.page.locator(self.config.challenge)
+        if any(challenge.nth(i).is_visible() for i in range(challenge.count())):
             raise RuntimeError("Access challenge detected; manual intervention required")
+        loading = self.page.locator(self.config.loading_indicator)
+        if any(loading.nth(i).is_visible() for i in range(loading.count())):
+            raise RuntimeError("Page is still loading; stop before extracting data")
 
     def _checkpoint(self) -> None:
         self._guard()
