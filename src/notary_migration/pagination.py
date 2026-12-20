@@ -27,13 +27,14 @@ def run_pages(
         raise ValueError("max_pages must be positive")
     totals = {"pages": 0, "done": 0, "failed": 0, "skipped": 0}
     seen: set[str] = set()
-    for _ in range(max_pages):
+    for page_index in range(max_pages):
         if stop_requested is not None and stop_requested():
             raise StopRequested("Operator stop requested before next page")
         fingerprint = adapter.page_fingerprint().strip()
         if not fingerprint or fingerprint in seen:
             raise ValueError("Empty or repeated page fingerprint; stopping pagination")
         seen.add(fingerprint)
+        store.verify_page(page_index, fingerprint)
         counts = run_page(
             adapter,
             store,
