@@ -9,18 +9,20 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .adapter import Selectors
+from .grid_adapter import GridSelectors
 
 
 @dataclass(frozen=True)
 class LiveConfig:
     allowed_origin: str
-    selectors: Selectors
+    selectors: Selectors | GridSelectors
     page_marker: str
     next_page: str
     challenge: str
     loading_indicator: str
     max_pages: int
     delay_seconds: float
+    adapter_mode: str = "separate_roles"
 
     @classmethod
     def from_file(cls, path: str | Path) -> "LiveConfig":
@@ -31,11 +33,17 @@ class LiveConfig:
             "allowed_origin", "selectors", "page_marker", "next_page",
             "challenge", "loading_indicator", "max_pages", "delay_seconds",
         }
-        if set(data) != required:
+        if set(data) not in (required, required | {"adapter_mode"}):
             raise ValueError("Config keys are missing or unexpected")
+        mode = data.get("adapter_mode", "separate_roles")
+        if mode not in ("separate_roles", "combined_grid"):
+            raise ValueError("adapter_mode must be separate_roles or combined_grid")
         if not isinstance(data["selectors"], dict):
             raise TypeError("selectors must be an object")
-        selectors = Selectors(**data["selectors"])
+        if mode == "combined_grid":
+            selectors = GridSelectors(**data["selectors"])
+        else:
+            selectors = Selectors(**data["selectors"])
         selectors.validate()
         origin = data["allowed_origin"]
         if not isinstance(origin, str):
@@ -70,6 +78,7 @@ class LiveConfig:
             loading_indicator=data["loading_indicator"],
             max_pages=limit,
             delay_seconds=float(delay),
+            adapter_mode=mode,
         )
 
     def assert_page_allowed(self, url: str) -> None:
