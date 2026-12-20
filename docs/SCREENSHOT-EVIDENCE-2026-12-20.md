@@ -40,3 +40,29 @@ test covers visible/hidden loading and challenge states.
 
 No automated URL navigation, credential usage, extraction, or
 real-system testing is claimed on the basis of these screenshots.
+
+## Additional images: result grid and selected person
+
+The later screenshots provide more specific **visual** evidence:
+- Search results appear as a paginated table with a page number, total page
+  count and total result count. The visible example shows **160 pages and
+  1,596 results** for that search only; it is not the historical dataset size.
+- Rows display distinct document identification columns including a unique
+  document identifier, ordering number, file/case number and dates.
+- Selecting a result opens a document pane with **one shared table of parties**.
+  Each party row has a role column (e.g. «معامل» or «متعامل»),
+  an identification column and a person description.
+- Clicking one party shows that person's identity details beneath the table.
+  The lower details include a labeled **«تلفن همراه»** field.
+- A single party may be selected at a time; the program must repeat this
+  per-person action for **all** rows, and not assume separate role tabs.
+
+The previous two-group-only adapter is not sufficient for this interface.
+A new generic `CombinedGridAdapter` now models a single mixed-role grid;
+it requires explicit selected-person identity confirmation before accepting
+the mobile field. This is tested on fabricated HTML only and **is not
+connected to the live run command**, because DOM selectors and asynchronous
+field refresh behavior are still unknown.
+
+Do not copy the displayed real names, IDs, telephone numbers, or office
+account information into repository source, tests, logs or documentation.
