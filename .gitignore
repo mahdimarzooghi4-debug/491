@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.sqlite
+*.sqlite3
+*.db
+*.xlsx
+*.csv
+*.log
+.env
+playwright/.auth/
+user_data/
+output/
+secrets/
