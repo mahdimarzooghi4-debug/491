@@ -1,9 +1,9 @@
 """Synthetic UI state checks; no government site connection."""
 import pytest
 
+from notary_migration.adapter import Selectors
 from notary_migration.live_adapter import GuardedEdgeAdapter
 from notary_migration.live_config import LiveConfig
-from notary_migration.adapter import Selectors
 
 
 class FakeLocator:
