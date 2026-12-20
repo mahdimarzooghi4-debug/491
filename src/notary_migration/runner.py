@@ -1,7 +1,8 @@
 """Resumable runner: only commit a document after complete extraction."""
 import time
-from .storage import Store
+
 from .adapter import DocumentAdapter
+from .storage import Store
 
 
 def run_page(adapter: DocumentAdapter, store: Store, *, delay_seconds: float = 1.0, stop_on_error: bool = True) -> dict[str, int]:
