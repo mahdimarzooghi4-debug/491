@@ -18,7 +18,10 @@ class Selectors:
     group_role_attribute: str
     person_rows: str
     person_key_attribute: str
+    selected_person: str
+    selected_person_key_attribute: str
     mobile: str
+    mobile_owner_attribute: str
     back_to_list: str
 
     def validate(self) -> None:
@@ -101,9 +104,18 @@ class SamePageAdapter:
                     self._checkpoint()
                     current.nth(matches[0]).click()
                     self._checkpoint()
+                    selected = self.page.locator(self.s.selected_person)
+                    if (
+                        selected.count() != 1
+                        or not selected.is_visible()
+                        or selected.get_attribute(self.s.selected_person_key_attribute) != key
+                    ):
+                        raise ValueError("Selected person identity is not verified")
                     mobile = self.page.locator(self.s.mobile)
                     if mobile.count() != 1 or not mobile.is_visible():
                         raise ValueError("Missing or hidden mobile field")
+                    if mobile.get_attribute(self.s.mobile_owner_attribute) != key:
+                        raise ValueError("Mobile field is not bound to selected person")
                     parties.append((role, key, mobile.inner_text().strip() or None))
                     self._checkpoint()
             return parties
