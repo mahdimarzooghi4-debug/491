@@ -80,7 +80,10 @@ def test_missing_selector_fails(tmp_path):
 
 def test_combined_grid_configuration_and_adapter_factory(tmp_path):
     from notary_migration.grid_adapter import GridSelectors
-    from notary_migration.live_adapter import GuardedCombinedGridAdapter, build_guarded_adapter
+    from notary_migration.live_adapter import (
+        GuardedCombinedGridAdapter,
+        build_guarded_adapter,
+    )
 
     data = example_config()
     data["adapter_mode"] = "combined_grid"
