@@ -23,8 +23,8 @@ Do **not** use config.example.json verbatim; it deliberately includes an
 unsupported comment key and fictional selectors and will fail validation.
 Create `config.local.json` privately with **only** the exact keys
 `allowed_origin`, `selectors`, `page_marker`, `next_page`,
-`challenge`, `max_pages`, `delay_seconds`. Under `selectors`, provide
-the ten required fields in `src/notary_migration/adapter.py`. Source URLs,
+`challenge`, `loading_indicator`, `max_pages`, `delay_seconds`. Under `selectors`, provide
+the twelve required fields in `src/notary_migration/adapter.py`. Source URLs,
 CSS/attribute selectors, pagination behavior and challenges must be observed
 under the notary's explicit authorization and checked against the live DOM.
 The template origin example.test must not be used.
