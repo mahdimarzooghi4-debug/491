@@ -1,6 +1,7 @@
 """Configurable same-page browser adapter. No selectors are assumed for the real site."""
 from dataclasses import dataclass
 from typing import Protocol
+
 from playwright.sync_api import Page
 
 
