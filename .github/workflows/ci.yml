@@ -32,12 +32,10 @@ jobs:
         run: |
           & .\dist\notary-migration-491.exe --help
           if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: Install local test Chromium browser
-        run: python -m playwright install chromium
-      - name: Verify packaged executable with fictional data
+      - name: Verify packaged executable with installed Microsoft Edge
         shell: pwsh
         run: |
-          & .\dist\notary-migration-491.exe simulate --browser chromium --out "$env:RUNNER_TEMP\offline-test"
+          & .\dist\notary-migration-491.exe simulate --browser edge --out "$env:RUNNER_TEMP\offline-test"
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if (-not (Test-Path "$env:RUNNER_TEMP\offline-test\synthetic-demo\crm_contacts.xlsx")) { throw "Synthetic demo Excel missing" }
           if (-not (Test-Path "$env:RUNNER_TEMP\offline-test\synthetic-demo\occurrences.xlsx")) { throw "Synthetic audit Excel missing" }
