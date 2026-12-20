@@ -12,6 +12,10 @@ class Store:
           document_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'PENDING',
           attempts INTEGER NOT NULL DEFAULT 0, error TEXT
         );
+        CREATE TABLE IF NOT EXISTS page_snapshots (
+          page_index INTEGER PRIMARY KEY,
+          fingerprint TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS occurrences (
           document_id TEXT NOT NULL REFERENCES documents(document_id),
           role TEXT NOT NULL, person_key TEXT NOT NULL,
@@ -20,6 +24,27 @@ class Store:
         );
         """)
         self.db.commit()
+
+    def verify_page(self, page_index: int, fingerprint: str) -> None:
+        """Pin the ordered page identity. A changed list requires human review."""
+        if type(page_index) is not int or page_index < 0:
+            raise ValueError("Invalid page index")
+        if not isinstance(fingerprint, str) or not fingerprint.strip():
+            raise ValueError("Page fingerprint is required")
+        with self.db:
+            row = self.db.execute(
+                "SELECT fingerprint FROM page_snapshots WHERE page_index=?",
+                (page_index,),
+            ).fetchone()
+            if row is not None and row[0] != fingerprint:
+                raise RuntimeError(
+                    "Previously observed document page changed; stop and review ordering"
+                )
+            if row is None:
+                self.db.execute(
+                    "INSERT INTO page_snapshots(page_index, fingerprint) VALUES (?,?)",
+                    (page_index, fingerprint),
+                )
 
     def register(self, document_id: str):
         with self.db:
