@@ -64,8 +64,19 @@ class Store:
             self.db.execute("INSERT OR IGNORE INTO documents(document_id) VALUES (?)", (document_id,))
             self.db.execute("UPDATE documents SET status='FAILED', attempts=attempts+1, error=? WHERE document_id=?", (error[:500], document_id))
 
+    def is_done(self, document_id: str) -> bool:
+        """Indexed lookup; avoids scanning all historical documents per person."""
+        row = self.db.execute(
+            "SELECT status FROM documents WHERE document_id=?", (document_id,)
+        ).fetchone()
+        return row is not None and row[0] == "DONE"
+
     def pending(self):
-        return [r[0] for r in self.db.execute("SELECT document_id FROM documents WHERE status != 'DONE' ORDER BY document_id")]
+        return [
+            r[0] for r in self.db.execute(
+                "SELECT document_id FROM documents WHERE status != 'DONE' ORDER BY document_id"
+            )
+        ]
 
     def close(self):
         self.db.close()
