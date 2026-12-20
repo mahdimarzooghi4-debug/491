@@ -48,9 +48,12 @@
         button.setAttribute("data-key", key);
         button.textContent = key;
         button.addEventListener("click", () => {
+          personList.querySelectorAll(".person-row").forEach(row => row.classList.remove("selected"));
+          button.classList.add("selected");
           mobileBox.replaceChildren();
           const field = document.createElement("span");
           field.className = "mobile";
+          field.setAttribute("data-person-key", key);
           field.textContent = mobile;
           mobileBox.append(field);
         });
