@@ -25,6 +25,7 @@ def example_config():
         "page_marker": ".page-number",
         "next_page": ".next",
         "challenge": ".captcha",
+        "loading_indicator": ".loading-overlay",
         "max_pages": 2,
         "delay_seconds": 1.5,
     }
