@@ -25,7 +25,7 @@ class LiveConfig:
     def from_file(cls, path: str | Path) -> "LiveConfig":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
-            raise ValueError("Config must be a JSON object")
+            raise TypeError("Config must be a JSON object")
         required = {
             "allowed_origin", "selectors", "page_marker", "next_page",
             "challenge", "max_pages", "delay_seconds",
@@ -33,12 +33,12 @@ class LiveConfig:
         if set(data) != required:
             raise ValueError("Config keys are missing or unexpected")
         if not isinstance(data["selectors"], dict):
-            raise ValueError("selectors must be an object")
+            raise TypeError("selectors must be an object")
         selectors = Selectors(**data["selectors"])
         selectors.validate()
         origin = data["allowed_origin"]
         if not isinstance(origin, str):
-            raise ValueError("allowed_origin must be a string")
+            raise TypeError("allowed_origin must be a string")
         parsed = urlparse(origin)
         if (
             parsed.scheme != "https"
