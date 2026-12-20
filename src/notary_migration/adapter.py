@@ -1,4 +1,8 @@
-"""Configurable same-page browser adapter. No selectors are assumed for the real site."""
+"""Configurable same-page browser adapter.
+
+No real-world selectors have been inspected. This module is only a generic
+interaction contract and must not be used against a live site until validated.
+"""
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -29,53 +33,71 @@ class DocumentAdapter(Protocol):
 
 
 class SamePageAdapter:
-    """Synthetic/real DOM bridge. Configure only after authorized inspection.
+    """Fail closed on ambiguous document, role, person or field identity.
 
-    Every person is selected separately; roles must be explicit in the DOM.
-    If anything is ambiguous, abort rather than silently omit contacts.
+    Each person must be clicked individually. The browser stays on one page.
+    The two roles are required, and no document is accepted without parties.
     """
 
     def __init__(self, page: Page, selectors: Selectors):
         selectors.validate()
         self.page, self.s = page, selectors
 
+    def _row_id(self, row) -> str:
+        value = row.locator(self.s.document_id)
+        if value.count() != 1:
+            raise ValueError("A document row lacks exactly one document ID")
+        document_id = value.inner_text().strip()
+        if not document_id:
+            raise ValueError("A document ID is empty")
+        return document_id
+
     def list_document_ids(self) -> list[str]:
         rows = self.page.locator(self.s.document_rows)
-        ids = [rows.nth(i).locator(self.s.document_id).inner_text().strip() for i in range(rows.count())]
-        if not ids or any(not item for item in ids) or len(set(ids)) != len(ids):
+        ids = [self._row_id(rows.nth(i)) for i in range(rows.count())]
+        if not ids or len(set(ids)) != len(ids):
             raise ValueError("Missing or duplicate document IDs on current page")
         return ids
 
     def extract_document(self, document_id: str) -> list[tuple[str, str, str | None]]:
-        rows = self.page.locator(self.s.document_rows)
-        matching = rows.filter(has=self.page.locator(self.s.document_id, has_text=document_id))
-        if matching.count() != 1:
-            raise ValueError(f"Ambiguous or missing document row: {document_id}")
-        matching.locator(self.s.open_document).click()
+        ids = self.list_document_ids()
+        if document_id not in ids:
+            raise ValueError("Requested document is not on the current page")
+        row = self.page.locator(self.s.document_rows).nth(ids.index(document_id))
+        button = row.locator(self.s.open_document)
+        if button.count() != 1:
+            raise ValueError("Document open control is ambiguous")
+        button.click()
         parties: list[tuple[str, str, str | None]] = []
         try:
             groups = self.page.locator(self.s.party_groups)
             if groups.count() != 2:
                 raise ValueError("Expected exactly two party groups")
-            for i in range(groups.count()):
-                group = groups.nth(i)
-                role = group.get_attribute(self.s.group_role_attribute)
-                if role not in ("معامل", "متعامل"):
-                    raise ValueError("Unknown party role")
-                group.click()
+            roles = [groups.nth(i).get_attribute(self.s.group_role_attribute) for i in range(2)]
+            if set(roles) != {"معامل", "متعامل"}:
+                raise ValueError("Missing or duplicated party role")
+            for index, role in enumerate(roles):
+                self.page.locator(self.s.party_groups).nth(index).click()
                 people = self.page.locator(self.s.person_rows)
                 keys = [people.nth(j).get_attribute(self.s.person_key_attribute) for j in range(people.count())]
                 if not keys or any(not key for key in keys) or len(set(keys)) != len(keys):
-                    raise ValueError(f"Missing or ambiguous person keys for {role}")
+                    raise ValueError("Missing or duplicate person keys")
                 for key in keys:
-                    person = self.page.locator(self.s.person_rows).locator(f'[{self.s.person_key_attribute}="{key}"]')
-                    if person.count() != 1:
+                    current = self.page.locator(self.s.person_rows)
+                    matches = [
+                        i for i in range(current.count())
+                        if current.nth(i).get_attribute(self.s.person_key_attribute) == key
+                    ]
+                    if len(matches) != 1:
                         raise ValueError("Person identity changed while navigating")
-                    person.click()
+                    current.nth(matches[0]).click()
                     mobile = self.page.locator(self.s.mobile)
-                    if mobile.count() != 1:
-                        raise ValueError("Missing or ambiguous mobile field")
+                    if mobile.count() != 1 or not mobile.is_visible():
+                        raise ValueError("Missing or hidden mobile field")
                     parties.append((role, key, mobile.inner_text().strip() or None))
             return parties
         finally:
-            self.page.locator(self.s.back_to_list).click()
+            back = self.page.locator(self.s.back_to_list)
+            if back.count() != 1:
+                raise ValueError("Back-to-list control is missing or ambiguous")
+            back.click()
