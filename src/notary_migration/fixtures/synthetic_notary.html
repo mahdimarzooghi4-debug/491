@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>Synthetic notary UI — NOT A REAL DOCUMENT</title><style>.mobile { display: inline-block; min-width: 1px; min-height: 1em; }</style></head>
+<body>
+  <section id="list">
+    <div class="document-row"><span class="document-id">DOC-01</span><button class="open-document" data-doc="DOC-01">Open</button></div>
+    <div class="document-row"><span class="document-id">DOC-010</span><button class="open-document" data-doc="DOC-010">Open</button></div>
+  </section>
+  <section id="details" hidden>
+    <div id="groups">
+      <button class="party-group" data-role="معامل">معامل</button>
+      <button class="party-group" data-role="متعامل">متعامل</button>
+    </div>
+    <div id="person-list"></div>
+    <div id="mobile-box"></div>
+    <button id="back-to-list">Return to list</button>
+  </section>
+  <script>
+    // Fictional test identities and reserved-looking synthetic mobile values only.
+    const docs = {
+      "DOC-01": {
+        "معامل": [["a1", "09123456789"], ["a2", "۰۹۱۲۳۴۵۶۷۸۹"]],
+        "متعامل": [["b1", "+989351234567"], ["b2", ""]]
+      },
+      "DOC-010": {
+        "معامل": [["a3", "09125556677"]],
+        "متعامل": [["b3", "09351234567"]]
+      }
+    };
+    let selectedDocument = null;
+    const list = document.getElementById("list");
+    const details = document.getElementById("details");
+    const personList = document.getElementById("person-list");
+    const mobileBox = document.getElementById("mobile-box");
+    function enterDocument(id) {
+      selectedDocument = id;
+      list.hidden = true;
+      details.hidden = false;
+      personList.replaceChildren();
+      mobileBox.replaceChildren();
+    }
+    function showRole(role) {
+      personList.replaceChildren();
+      mobileBox.replaceChildren();
+      for (const [key, mobile] of docs[selectedDocument][role]) {
+        const button = document.createElement("button");
+        button.className = "person-row";
+        button.setAttribute("data-key", key);
+        button.textContent = key;
+        button.addEventListener("click", () => {
+          personList.querySelectorAll(".person-row").forEach(row => row.classList.remove("selected"));
+          button.classList.add("selected");
+          mobileBox.replaceChildren();
+          const field = document.createElement("span");
+          field.className = "mobile";
+          field.setAttribute("data-person-key", key);
+          field.textContent = mobile;
+          mobileBox.append(field);
+        });
+        personList.append(button);
+      }
+    }
+    document.querySelectorAll(".open-document").forEach(button => {
+      button.addEventListener("click", () => enterDocument(button.getAttribute("data-doc")));
+    });
+    document.querySelectorAll(".party-group").forEach(button => {
+      button.addEventListener("click", () => showRole(button.getAttribute("data-role")));
+    });
+    document.getElementById("back-to-list").addEventListener("click", () => {
+      selectedDocument = null;
+      details.hidden = true;
+      list.hidden = false;
+      personList.replaceChildren();
+      mobileBox.replaceChildren();
+    });
+  </script>
+</body></html>

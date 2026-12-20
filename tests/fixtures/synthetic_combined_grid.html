@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>FICTIONAL mixed-party document grid</title></head>
+<body>
+<section id="list">
+  <div class="document"><span class="document-id">EXAMPLE-001</span>
+    <button class="open">Open</button></div>
+</section>
+<section id="detail" hidden>
+  <div id="persons">
+    <div class="person"><span class="identity">PERSON-A</span><span class="role">معامل</span></div>
+    <div class="person"><span class="identity">PERSON-B</span><span class="role">متعامل</span></div>
+    <div class="person"><span class="identity">PERSON-C</span><span class="role">متعامل</span></div>
+  </div>
+  <input id="selected-identity" value="">
+  <input id="mobile" value="">
+  <button id="back">Back</button>
+</section>
+<script>
+document.querySelector('.open').addEventListener('click', () => {
+  document.getElementById('list').hidden = true;
+  document.getElementById('detail').hidden = false;
+});
+const numbers = {'PERSON-A': '۰۹۱۲۳۴۵۶۷۸۹', 'PERSON-B': '09351234567', 'PERSON-C': ''};
+document.querySelectorAll('.person').forEach(row => row.addEventListener('click', () => {
+  const identity = row.querySelector('.identity').textContent;
+  document.getElementById('selected-identity').value = identity;
+  document.getElementById('mobile').value = numbers[identity];
+  document.getElementById('mobile').setAttribute('data-owner', identity);
+}));
+document.getElementById('back').addEventListener('click', () => {
+  document.getElementById('detail').hidden = true;
+  document.getElementById('list').hidden = false;
+});
+</script></body></html>

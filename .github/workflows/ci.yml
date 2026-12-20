@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m ruff check src tests
+      - run: python -m pytest -q
+
+  windows-package:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build unsigned Windows executable
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+      - name: Check executable help
+        shell: pwsh
+        run: |
+          & .\dist\notary-migration-491.exe --help
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Verify packaged executable with installed Microsoft Edge
+        shell: pwsh
+        run: |
+          & .\dist\notary-migration-491.exe simulate --browser edge --out "$env:RUNNER_TEMP\offline-test"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (-not (Test-Path "$env:RUNNER_TEMP\offline-test\synthetic-demo\crm_contacts.xlsx")) { throw "Synthetic demo Excel missing" }
+          if (-not (Test-Path "$env:RUNNER_TEMP\offline-test\synthetic-demo\occurrences.xlsx")) { throw "Synthetic audit Excel missing" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notary-migration-491-windows-unsigned
+          path: dist/notary-migration-491.exe
+          if-no-files-found: error
+          retention-days: 7

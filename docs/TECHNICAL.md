@@ -1,0 +1,3 @@
+# Technical contract
+
+Windows Edge, Python 3.12, Playwright, SQLite checkpointing, openpyxl exports. No cloud. Real site selectors, page URLs, pagination mechanics, person identifiers and number display DOM are not confirmed; keep site-specific navigation in an adapter and fail closed until configured. Each document processed transactionally, with retryable failures and manual review queue. Never store credentials or cookies in repository. Throttle requests; stop at access challenges. Export original occurrences and deduplicated normalized contacts separately. Do not overwrite or modify source documents.

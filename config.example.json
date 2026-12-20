@@ -1,0 +1,23 @@
+{
+  "_comment": "EXAMPLE ONLY. Remove this key. Use verified private DOM selectors, never upload office data.",
+  "allowed_origin": "https://example.test",
+  "adapter_mode": "combined_grid",
+  "selectors": {
+    "document_rows": ".document",
+    "document_id": ".document-id",
+    "open_document": ".open",
+    "person_rows": ".person",
+    "person_identity": ".identity",
+    "person_role": ".role",
+    "selected_identity": "#selected-identity",
+    "mobile_field": "#mobile",
+    "mobile_owner_attribute": "data-owner",
+    "back_to_list": "#back"
+  },
+  "page_marker": ".page-number",
+  "next_page": ".next-page",
+  "challenge": ".captcha",
+  "loading_indicator": ".loading-overlay",
+  "max_pages": 2,
+  "delay_seconds": 2.0
+}
