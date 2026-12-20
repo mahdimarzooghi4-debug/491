@@ -81,3 +81,22 @@ def test_missing_role_does_not_mark_document_complete(page, selectors, tmp_path)
         assert store.db.execute("SELECT COUNT(*) FROM occurrences").fetchone()[0] == 0
     finally:
         store.close()
+
+
+
+def test_wrong_mobile_owner_fails_closed(page, selectors, tmp_path):
+    page.evaluate(
+        """() => document.querySelectorAll('.person').forEach(row => {
+          row.addEventListener('click', () => {
+            document.getElementById('mobile').setAttribute('data-owner', 'OTHER');
+          });
+        })"""
+    )
+    store = Store(tmp_path / "synthetic.sqlite3")
+    try:
+        with pytest.raises(RuntimeError, match="Extraction stopped"):
+            run_page(CombinedGridAdapter(page, selectors), store, delay_seconds=0)
+        assert store.pending() == ["EXAMPLE-001"]
+        assert store.db.execute("SELECT COUNT(*) FROM occurrences").fetchone()[0] == 0
+    finally:
+        store.close()
