@@ -52,3 +52,40 @@ def test_repeated_fingerprint_stops(tmp_path):
     with pytest.raises(ValueError, match="repeated page fingerprint"):
         run_pages(adapter, store, max_pages=2, delay_seconds=0)
     store.close()
+
+
+def test_restart_requires_same_start_page(tmp_path):
+    store = Store(tmp_path / "test.sqlite3")
+    try:
+        adapter = SyntheticPages()
+        run_pages(adapter, store, max_pages=2, delay_seconds=0)
+        resumed_on_wrong_page = SyntheticPages()
+        resumed_on_wrong_page.index = 1
+        with pytest.raises(RuntimeError, match="document page changed"):
+            run_pages(resumed_on_wrong_page, store, max_pages=2, delay_seconds=0)
+        assert len(resumed_on_wrong_page.calls) == 0
+    finally:
+        store.close()
+
+
+def test_reordered_page_blocks_resume_without_overwriting_data(tmp_path):
+    database = tmp_path / "test.sqlite3"
+    first_store = Store(database)
+    try:
+        adapter = SyntheticPages()
+        run_pages(adapter, first_store, max_pages=2, delay_seconds=0)
+    finally:
+        first_store.close()
+
+    resumed_store = Store(database)
+    try:
+        reordered = SyntheticPages()
+        reordered.page_fingerprint = lambda: "different-page-0"
+        with pytest.raises(RuntimeError, match="document page changed"):
+            run_pages(reordered, resumed_store, max_pages=2, delay_seconds=0)
+        assert reordered.calls == []
+        assert resumed_store.db.execute(
+            "SELECT COUNT(*) FROM documents WHERE status='DONE'"
+        ).fetchone()[0] == 4
+    finally:
+        resumed_store.close()
